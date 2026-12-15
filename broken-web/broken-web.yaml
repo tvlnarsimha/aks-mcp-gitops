@@ -1,0 +1,36 @@
+# Broken on purpose for the diagnose-and-fix demo:
+# the image tag below does not exist, so the pod ends up in ImagePullBackOff
+# and Argo CD reports the app as Degraded.
+# Fix: change the tag to 1.27-alpine and commit.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: broken-web
+  labels: { app: broken-web }
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: broken-web }
+  template:
+    metadata:
+      labels: { app: broken-web }
+    spec:
+      containers:
+        - name: nginx
+          image: nginx:9.99-does-not-exist
+          ports:
+            - { name: http, containerPort: 80 }
+          resources:
+            requests: { cpu: 25m, memory: 32Mi }
+            limits: { cpu: 200m, memory: 128Mi }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: broken-web
+  labels: { app: broken-web }
+spec:
+  type: ClusterIP
+  selector: { app: broken-web }
+  ports:
+    - { name: http, port: 80, targetPort: 80 }
