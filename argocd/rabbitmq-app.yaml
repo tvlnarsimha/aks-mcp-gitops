@@ -1,0 +1,16 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: rabbitmq
+  namespace: argocd
+spec:
+  project: demo
+  source:
+    repoURL: https://github.com/tvlnarsimha/aks-mcp-gitops.git
+    targetRevision: main
+    path: rabbitmq
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: demo
+  syncPolicy:
+    automated: { prune: true, selfHeal: true }

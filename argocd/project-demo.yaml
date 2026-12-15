@@ -1,0 +1,17 @@
+# Restricted Argo CD project: apps in it can deploy ONLY into the demo namespace,
+# ONLY from the repo below, and cannot create cluster-wide resources.
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: demo
+  namespace: argocd
+spec:
+  description: Demo apps, limited to the demo namespace
+  sourceRepos:
+    - https://github.com/tvlnarsimha/aks-mcp-gitops.git
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: demo
+  clusterResourceWhitelist: []
+  namespaceResourceBlacklist:
+    - { group: "", kind: Secret }
